@@ -6,3 +6,5 @@ mlruns/
 .ipynb_checkpoints/mlflow.db
 mlartifacts/
 *.pt
+.coverage
+htmlcov/

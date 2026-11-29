@@ -40,3 +40,27 @@ def test_features_shape():
 def test_melspectrogramme_shape():
     signal = np.random.randn(TAILLE)
     assert melspectrogramme(signal).shape == (64, 157)
+
+import pandas as pd
+from preparation import liste_physionet, liste_pascal
+
+
+def test_liste_physionet(tmp_path):
+    dossier = tmp_path / "training-a"
+    dossier.mkdir()
+    ref = pd.DataFrame([["a0001", -1], ["a0002", 1]])
+    ref.to_csv(dossier / "REFERENCE.csv", header=False, index=False)
+    fichiers = liste_physionet(str(tmp_path))
+    assert len(fichiers) == 2
+    assert fichiers[0][1] == 0
+    assert fichiers[1][1] == 1
+
+
+def test_liste_pascal(tmp_path):
+    dossier = tmp_path / "set_a"
+    dossier.mkdir()
+    for nom in ["normal__1.wav", "murmur__2.wav", "artifact__3.wav"]:
+        (dossier / nom).write_bytes(b"")
+    fichiers = liste_pascal(str(tmp_path))
+    # artifact est ignore
+    assert len(fichiers) == 2

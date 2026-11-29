@@ -4,3 +4,8 @@ omit =
     audio_engine/train_*.py
     audio_engine/export_onnx.py
     audio_engine/donnees.py
+    audio_engine/modeles.py
+
+[report]
+exclude_lines =
+    if __name__ == .__main__.:
