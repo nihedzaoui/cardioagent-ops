@@ -2,7 +2,9 @@ import os
 import tempfile
 from fastapi import FastAPI, UploadFile, File, HTTPException
 
+import time
 from agents.graphe import analyser
+from agents.suivi import journaliser
 
 app = FastAPI(title="agent-orchestrator")
 
@@ -19,8 +21,12 @@ async def analyze(fichier: UploadFile = File(...)):
         tmp.write(contenu)
         chemin = tmp.name
     try:
-        return analyser(chemin).model_dump()
+        debut = time.time()
+        rapport = analyser(chemin)
+        journaliser(rapport, time.time() - debut)
+        return rapport.model_dump()
     except Exception:
         raise HTTPException(status_code=400, detail="analyse impossible")
     finally:
         os.remove(chemin)
+
