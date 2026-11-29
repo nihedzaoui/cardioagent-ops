@@ -17,3 +17,12 @@ jobs:
       - name: Tests avec couverture
         run: python -m pytest tests --cov --cov-fail-under=70
 
+  build-gateway:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de l'API Gateway
+        run: docker build -f docker/Dockerfile.api-gateway -t api-gateway .
+      - name: Build du moteur audio
+        run: docker build -f docker/Dockerfile.audio-engine -t audio-engine .
