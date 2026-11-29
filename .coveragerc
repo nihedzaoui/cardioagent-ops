@@ -1,0 +1,6 @@
+[run]
+source = audio_engine, api
+omit =
+    audio_engine/train_*.py
+    audio_engine/export_onnx.py
+    audio_engine/donnees.py
