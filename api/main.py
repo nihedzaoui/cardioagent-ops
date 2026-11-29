@@ -55,3 +55,19 @@ async def analyze_pcg(fichier: UploadFile = File(...)):
     if AUDIO_URL:
         return predire_distant(contenu)
     return predire_local(contenu)
+
+
+ORCHESTRATOR_URL = os.environ.get("ORCHESTRATOR_URL")
+
+
+@app.post("/analyze_report")
+async def analyze_report(fichier: UploadFile = File(...)):
+    if not ORCHESTRATOR_URL:
+        raise HTTPException(status_code=503, detail="orchestrateur non configure")
+    contenu = await fichier.read()
+    r = httpx.post(ORCHESTRATOR_URL + "/analyze",
+                   files={"fichier": ("audio.wav", contenu, "audio/wav")},
+                   timeout=180)
+    if r.status_code != 200:
+        raise HTTPException(status_code=400, detail="analyse impossible")
+    return r.json()

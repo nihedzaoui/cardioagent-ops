@@ -13,7 +13,18 @@ matrice = vectoriseur.fit_transform([d["texte"] for d in DOCUMENTS]).toarray()
 
 # si VECTOR_DB_URL existe (docker) on utilise le conteneur qdrant
 url = os.environ.get("VECTOR_DB_URL")
-client = QdrantClient(url=url) if url else QdrantClient(":memory:")
+def creer_client():
+    if url:
+        try:
+            c = QdrantClient(url=url, timeout=5)
+            c.get_collections()
+            return c
+        except Exception:
+            print("qdrant indisponible, mode memoire")
+    return QdrantClient(":memory:")
+
+
+client = creer_client()
 
 
 def indexer():
@@ -38,3 +49,4 @@ def chercher(question, k=3):
 
 
 indexer()
+
