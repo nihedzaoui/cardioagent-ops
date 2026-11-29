@@ -1,5 +1,4 @@
 # Service 6 : serveur MLflow
 FROM ghcr.io/mlflow/mlflow:v3.18.0
-RUN pip install --no-cache-dir 2>/dev/null || true
 EXPOSE 5000
 CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--default-artifact-root", "/mlflow/artifacts", "--allowed-hosts", "*"]

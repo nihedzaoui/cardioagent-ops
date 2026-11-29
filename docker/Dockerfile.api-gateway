@@ -1,5 +1,6 @@
 # Service 5 : api-gateway (multi-stage)
 FROM python:3.11-slim AS builder
+ENV PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10
 WORKDIR /install
 RUN pip install --no-cache-dir --prefix=/install fastapi uvicorn python-multipart httpx pydantic
 

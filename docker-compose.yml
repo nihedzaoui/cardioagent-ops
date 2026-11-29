@@ -40,9 +40,6 @@ services:
       - MLFLOW_URL=http://mlflow-server:5000
     ports:
       - "8002:8002"
-    depends_on:
-      - llm-server
-      - vector-db
     networks:
       - docker-network
 
@@ -55,9 +52,6 @@ services:
       - ORCHESTRATOR_URL=http://agent-orchestrator:8002
     ports:
       - "8000:8000"
-    depends_on:
-      - audio-engine
-      - agent-orchestrator
     networks:
       - docker-network
 
