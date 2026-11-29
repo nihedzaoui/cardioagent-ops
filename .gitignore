@@ -5,3 +5,4 @@ mlruns/
 *.gguf
 .ipynb_checkpoints/mlflow.db
 mlartifacts/
+*.pt

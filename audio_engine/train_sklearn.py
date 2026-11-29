@@ -31,7 +31,7 @@ def evaluer_et_enregistrer(nom, modele, params):
         mlflow.log_metric("precision", prec)
         mlflow.log_metric("recall", rec)
         mlflow.log_metric("f1", f1)
-        mlflow.sklearn.log_model(modele, name="model")
+        mlflow.sklearn.log_model(modele, name="model", skops_trusted_types=["sklearn.tree._tree.Tree"])
 
         print(nom)
         print("  accuracy :", round(acc, 3), "| recall :", round(rec, 3),
@@ -53,3 +53,4 @@ svm = make_pipeline(
     SVC(kernel="rbf", C=1.0, class_weight="balanced")
 )
 evaluer_et_enregistrer("svm_rbf", svm, params_svm)
+
