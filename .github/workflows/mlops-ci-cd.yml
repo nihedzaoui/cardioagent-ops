@@ -13,6 +13,7 @@ jobs:
       - name: Installer les dependances
         run: |
           sudo apt-get update && sudo apt-get install -y libsndfile1
-          pip install numpy pandas librosa soundfile scikit-learn onnxruntime fastapi httpx python-multipart pydantic pytest pytest-cov
+          pip install numpy pandas librosa soundfile scikit-learn onnxruntime fastapi httpx python-multipart pydantic pytest pytest-cov langgraph qdrant-client
       - name: Tests avec couverture
         run: python -m pytest tests --cov --cov-fail-under=70
+

@@ -1,14 +1,15 @@
 [run]
-source = audio_engine, api
+source = audio_engine, api, agents, rag_engine
 omit =
     audio_engine/train_*.py
     audio_engine/export_onnx.py
     audio_engine/donnees.py
     audio_engine/modeles.py
     audio_engine/serveur.py
-    agents/*
+    agents/serveur.py
 
 [report]
 exclude_lines =
     if __name__ == .__main__.:
+
 
