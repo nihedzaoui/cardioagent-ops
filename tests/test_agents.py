@@ -41,3 +41,23 @@ def test_graphe_complet(tmp_path):
     rapport = analyser(str(chemin))
     assert rapport.prediction in ["normal", "anormal"]
     assert len(rapport.sources) == 3
+
+
+def test_refuse_email():
+    with pytest.raises(ValidationError):
+        RapportCardio(prediction="normal", probabilite_anormal=0.2,
+                      sources=[], analyse="contactez jean@mail.com pour le dossier",
+                      avertissement="x")
+
+
+def test_refuse_chemin_local():
+    with pytest.raises(ValidationError):
+        RapportCardio(prediction="normal", probabilite_anormal=0.2,
+                      sources=[], analyse="fichier lu dans /tmp/abc123.wav",
+                      avertissement="x")
+
+
+def test_refuse_analyse_trop_longue():
+    with pytest.raises(ValidationError):
+        RapportCardio(prediction="normal", probabilite_anormal=0.2,
+                      sources=[], analyse="a" * 2500, avertissement="x")
