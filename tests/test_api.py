@@ -37,3 +37,12 @@ def test_mauvaise_extension():
 def test_wav_corrompu():
     r = client.post("/analyze_pcg", files={"fichier": ("faux.wav", b"pas de l'audio", "audio/wav")})
     assert r.status_code == 400
+
+
+def test_stream_sse(tmp_path):
+    chemin = tmp_path / "s.wav"
+    creer_wav(chemin)
+    with open(chemin, "rb") as f:
+        r = client.post("/analyze_pcg_stream", files={"fichier": ("s.wav", f, "audio/wav")})
+    assert r.status_code == 200
+    assert "event: rapport" in r.text

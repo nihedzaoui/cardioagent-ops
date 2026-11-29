@@ -71,3 +71,35 @@ async def analyze_report(fichier: UploadFile = File(...)):
     if r.status_code != 200:
         raise HTTPException(status_code=400, detail="analyse impossible")
     return r.json()
+
+
+import json
+from fastapi.responses import StreamingResponse
+
+
+@app.post("/analyze_pcg_stream")
+async def analyze_pcg_stream(fichier: UploadFile = File(...)):
+    """Flux SSE : statut, texte par morceaux, puis rapport complet."""
+    if not fichier.filename.lower().endswith(".wav"):
+        raise HTTPException(status_code=400, detail="le fichier doit etre un .wav")
+    contenu = await fichier.read()
+
+    def flux():
+        yield "event: statut\ndata: " + json.dumps({"etape": "reception"}) + "\n\n"
+        if ORCHESTRATOR_URL:
+            r = httpx.post(ORCHESTRATOR_URL + "/analyze",
+                           files={"fichier": ("audio.wav", contenu, "audio/wav")},
+                           timeout=180)
+            if r.status_code != 200:
+                yield "event: erreur\ndata: " + json.dumps({"detail": "analyse impossible"}) + "\n\n"
+                return
+            rapport = r.json()
+        else:
+            rapport = predire_local(contenu)
+        yield "event: statut\ndata: " + json.dumps({"etape": "analyse terminee"}) + "\n\n"
+        texte = rapport.get("analyse", "")
+        for i in range(0, len(texte), 80):
+            yield "event: token\ndata: " + json.dumps({"texte": texte[i:i + 80]}) + "\n\n"
+        yield "event: rapport\ndata: " + json.dumps(rapport) + "\n\n"
+
+    return StreamingResponse(flux(), media_type="text/event-stream")

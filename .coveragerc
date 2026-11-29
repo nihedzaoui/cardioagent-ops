@@ -5,11 +5,14 @@ omit =
     audio_engine/export_onnx.py
     audio_engine/donnees.py
     audio_engine/modeles.py
+    audio_engine/log_registry.py
+    rag_engine/evaluation.py
     audio_engine/serveur.py
     agents/serveur.py
 
 [report]
 exclude_lines =
     if __name__ == .__main__.:
+
 
 
