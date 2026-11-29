@@ -1,0 +1,18 @@
+name: mlops-ci-cd
+
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer les dependances
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsndfile1
+          pip install numpy pandas librosa soundfile scikit-learn onnxruntime fastapi httpx python-multipart pydantic pytest pytest-cov
+      - name: Tests avec couverture
+        run: python -m pytest tests --cov --cov-fail-under=70
