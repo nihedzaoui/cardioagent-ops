@@ -8,3 +8,5 @@ mlartifacts/
 *.pt
 .coverage
 htmlcov/
+llm_finetuning/sortie/
+llm_finetuning/adaptateur_lora/
