@@ -5,7 +5,10 @@ omit =
     audio_engine/export_onnx.py
     audio_engine/donnees.py
     audio_engine/modeles.py
+    audio_engine/serveur.py
+    agents/*
 
 [report]
 exclude_lines =
     if __name__ == .__main__.:
+

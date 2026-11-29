@@ -1,0 +1,2 @@
+# Service 2 : base vectorielle
+FROM qdrant/qdrant:latest

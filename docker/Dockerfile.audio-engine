@@ -1,0 +1,12 @@
+# Service 3 : audio-engine (multi-stage)
+FROM python:3.11-slim AS builder
+WORKDIR /install
+RUN pip install --no-cache-dir --prefix=/install numpy librosa soundfile onnxruntime fastapi uvicorn python-multipart
+
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /install /usr/local
+WORKDIR /app
+COPY audio_engine/preparation.py audio_engine/inference.py audio_engine/serveur.py audio_engine/cardio_model.onnx audio_engine/normalisation.json ./
+EXPOSE 8001
+CMD ["uvicorn", "serveur:app", "--host", "0.0.0.0", "--port", "8001"]

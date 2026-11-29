@@ -1,0 +1,81 @@
+services:
+  llm-server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.llm-server
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - docker-network
+
+  vector-db:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.vector-db
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - docker-network
+
+  audio-engine:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.audio-engine
+    ports:
+      - "8001:8001"
+    networks:
+      - docker-network
+
+  agent-orchestrator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent-orchestrator
+    environment:
+      - LLM_URL=http://llm-server:11434
+      - VECTOR_DB_URL=http://vector-db:6333
+      - MLFLOW_URL=http://mlflow-server:5000
+    ports:
+      - "8002:8002"
+    depends_on:
+      - llm-server
+      - vector-db
+    networks:
+      - docker-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api-gateway
+    environment:
+      - AUDIO_ENGINE_URL=http://audio-engine:8001
+      - ORCHESTRATOR_URL=http://agent-orchestrator:8002
+    ports:
+      - "8000:8000"
+    depends_on:
+      - audio-engine
+      - agent-orchestrator
+    networks:
+      - docker-network
+
+  mlflow-server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mlflow-server
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    networks:
+      - docker-network
+
+networks:
+  docker-network:
+
+volumes:
+  ollama-data:
+  qdrant-data:
+  mlflow-data:
