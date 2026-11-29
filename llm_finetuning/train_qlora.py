@@ -62,6 +62,5 @@ plt.savefig("llm_finetuning/courbe_loss.png")
 # 6. sauvegarde de l'adaptateur et export gguf (q4_k_m) pour ollama
 model.save_pretrained("llm_finetuning/adaptateur_lora")
 tokenizer.save_pretrained("llm_finetuning/adaptateur_lora")
-model.save_pretrained_gguf("llm_finetuning/gguf", tokenizer,
-                           quantization_method="q4_k_m")
 print("termine")
+
