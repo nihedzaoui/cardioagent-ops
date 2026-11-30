@@ -42,7 +42,6 @@ Critère de sélection : recall sur la classe pathologique.
 Modèle retenu : CNN custom (recall 0.883), exporté en audio_engine/cardio_model.onnx et enregistré dans le registre MLflow.
 Compromis : le CNN custom a la plus faible précision (0.514). Il génère plus de fausses alertes, mais rate moins de cas pathologiques, ce qui est préférable en dépistage.
 
-![Runs MLflow](docs/mlflow_runs.png)
 
 ## 3. Fine-tuning du LLM (QLoRA)
 
