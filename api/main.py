@@ -113,11 +113,3 @@ async def service_indisponible(request, exc):
     return JSONResponse(status_code=502,
                         content={"detail": "service en aval indisponible"})
 
-
-from fastapi.responses import JSONResponse
-
-
-@app.exception_handler(httpx.HTTPError)
-async def service_indisponible(request, exc):
-    return JSONResponse(status_code=502,
-                        content={"detail": "service en aval indisponible"})
