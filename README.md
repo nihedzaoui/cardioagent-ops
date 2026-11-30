@@ -43,6 +43,8 @@ Modèle retenu : CNN custom (recall 0.883), exporté en audio_engine/cardio_mode
 Compromis : le CNN custom a la plus faible précision (0.514). Il génère plus de fausses alertes, mais rate moins de cas pathologiques, ce qui est préférable en dépistage.
 
 
+![Runs MLflow](docs/mlflow_runs.png)
+
 ## 3. Fine-tuning du LLM (QLoRA)
 
 Dataset d'instructions : llm_finetuning/dataset_cardio.jsonl. Script : train_qlora.py (exécuté sur GPU, Colab/Kaggle).
@@ -97,4 +99,5 @@ Aucun GPU utilisé en local (VRAM : 0). Le LLM 7B (llm-server) n'est pas lancé 
 ## 7. Limites
 
 Sur CPU, /analyze_report prend environ 48 s : llm-server n'est pas démarré, donc l'appel attend avant que l'orchestrateur se replie sur un texte généré sans LLM.
+
 
