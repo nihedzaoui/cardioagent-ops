@@ -1,0 +1,41 @@
+....................                                                     [100%]
+============================== warnings summary ===============================
+tests/test_agents.py::test_graphe_complet
+  C:\Users\nihed\cardioagent-ops\cardioagent-ops\venv\Lib\site-packages\audioread\rawread.py:16: DeprecationWarning: 'aifc' is deprecated and slated for removal in Python 3.13
+    import aifc
+
+tests/test_agents.py::test_graphe_complet
+  C:\Users\nihed\cardioagent-ops\cardioagent-ops\venv\Lib\site-packages\audioread\rawread.py:17: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+    import audioop
+
+tests/test_agents.py::test_graphe_complet
+  C:\Users\nihed\cardioagent-ops\cardioagent-ops\venv\Lib\site-packages\audioread\rawread.py:19: DeprecationWarning: 'sunau' is deprecated and slated for removal in Python 3.13
+    import sunau
+
+tests/test_api.py::test_wav_corrompu
+  C:\Users\nihed\cardioagent-ops\cardioagent-ops\audio_engine\preparation.py:14: UserWarning: PySoundFile failed. Trying audioread instead.
+    signal, _ = librosa.load(chemin, sr=SR)
+
+tests/test_api.py::test_wav_corrompu
+  C:\Users\nihed\cardioagent-ops\cardioagent-ops\venv\Lib\site-packages\librosa\core\audio.py:184: FutureWarning: librosa.core.audio.__audioread_load
+  	Deprecated as of librosa version 0.10.0.
+  	It will be removed in librosa version 1.0.
+    y, sr_native = __audioread_load(path, offset, duration, dtype)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.11.9-final-0 _______________
+
+Name                          Stmts   Miss  Cover
+-------------------------------------------------
+agents\graphe.py                 56     11    80%
+agents\schemas.py                18      0   100%
+agents\suivi.py                  20     20     0%
+api\main.py                      75     20    73%
+audio_engine\inference.py        18      0   100%
+audio_engine\preparation.py      40      0   100%
+rag_engine\documents.py           1      0   100%
+rag_engine\recherche.py          30      7    77%
+-------------------------------------------------
+TOTAL                           258     58    78%
+20 passed, 5 warnings in 32.95s
