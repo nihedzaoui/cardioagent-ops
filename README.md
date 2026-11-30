@@ -79,6 +79,8 @@ Chunking et embedding des recommandations ESC, indexation dans Qdrant (rag_engin
 - {'source': "ESC valvulopathies - evaluation d'un souffle", 'texte': "Un souffle cardiaque systolique peut etre innocent ou lie a une valvulopathie. Devant un souffle suspect, l'echocardiographie trans
 
 
+Le corpus couvre les valvulopathies et l'auscultation : la recherche retrouve les bons passages dans ce périmètre, mais un sujet hors corpus (ex. insuffisance cardiaque) renvoie des passages voisins.
+
 ## 5. Tests et couverture
 
 20 tests Pytest réussis, couverture totale 78 % (détail : couverture.txt).
@@ -99,5 +101,6 @@ Aucun GPU utilisé en local (VRAM : 0). Le LLM 7B (llm-server) n'est pas lancé 
 ## 7. Limites
 
 Sur CPU, /analyze_report prend environ 48 s : llm-server n'est pas démarré, donc l'appel attend avant que l'orchestrateur se replie sur un texte généré sans LLM.
+
 
 
