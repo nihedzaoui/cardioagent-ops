@@ -126,4 +126,4 @@ Page web simple : ouvrir `interface/index.html` (services lancés avec `docker c
 Note : le CORS du gateway est ouvert (`allow_origins=*`) pour la démo locale. En production, il faudrait le restreindre.
 
 
-- Si MLflow est vide ou injoignable (clone propre), /metrics se replie sur pi/metrics_benchmark.json, généré depuis les runs du benchmark.
+- Si MLflow est vide ou injoignable (clone propre), `/metrics` se replie sur `api/metrics_benchmark.json`, généré depuis les runs du benchmark.
