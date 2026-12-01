@@ -1,0 +1,46 @@
+{
+  "meilleur_modele": "cnn_custom",
+  "runs": [
+    {
+      "modele": "decision_tree",
+      "run_id": "40bd2a46be144384b3e5efefe0b69983",
+      "accuracy": 0.805,
+      "precision": 0.539,
+      "recall": 0.724,
+      "f1": 0.618
+    },
+    {
+      "modele": "svm_rbf",
+      "run_id": "050a096e7f514fe5a600c3d11d4a5138",
+      "accuracy": 0.845,
+      "precision": 0.603,
+      "recall": 0.847,
+      "f1": 0.704
+    },
+    {
+      "modele": "cnn_custom",
+      "run_id": "f9e4ec2c1e2a4707b7398376d85014e2",
+      "accuracy": 0.793,
+      "precision": 0.514,
+      "recall": 0.883,
+      "f1": 0.65
+    },
+    {
+      "modele": "resnet18_transfer",
+      "run_id": "ba96018dd0964a3389ecc50d23162e25",
+      "accuracy": 0.862,
+      "precision": 0.676,
+      "recall": 0.706,
+      "f1": 0.691
+    },
+    {
+      "modele": "transformer_cnn",
+      "run_id": "9c7b3633f6c742ea98601d8bb9cac504",
+      "accuracy": 0.856,
+      "precision": 0.628,
+      "recall": 0.828,
+      "f1": 0.714
+    }
+  ],
+  "source": "repli"
+}

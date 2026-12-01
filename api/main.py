@@ -135,8 +135,7 @@ async def mel(fichier: UploadFile = File(...)):
     return r.json()
 
 
-@app.get("/metrics")
-def metrics():
+def metrics_mlflow():
     base = MLFLOW_URL + "/api/2.0/mlflow/"
     exps = httpx.post(base + "experiments/search", json={"max_results": 50},
                       timeout=10).json().get("experiments", [])
@@ -159,3 +158,15 @@ def metrics():
         raise HTTPException(status_code=404, detail="aucun run de modele dans MLflow")
     meilleur = max(resultats, key=lambda x: x["recall"] or 0)
     return {"meilleur_modele": meilleur["modele"], "runs": resultats}
+
+
+@app.get("/metrics")
+def metrics():
+    # MLflow d'abord, sinon le fichier versionne (clone propre)
+    try:
+        return metrics_mlflow()
+    except Exception:
+        import json
+        chemin = os.path.join(os.path.dirname(__file__), "metrics_benchmark.json")
+        with open(chemin, encoding="utf-8") as f:
+            return json.load(f)
