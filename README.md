@@ -124,3 +124,4 @@ Aucun GPU en local (VRAM : 0). Le modèle 7B fine-tuné (GGUF) n'est pas chargé
 Page web simple : ouvrir `interface/index.html` (services lancés avec `docker compose up --build`). Elle permet d'envoyer un fichier .wav puis d'exécuter le pipeline : mel-spectrogramme (`/mel`), prédiction (`/analyze_pcg`), métriques des modèles lues dans MLflow avec leur run_id (`/metrics`) et rapport des agents (`/analyze_report`). Swagger reste disponible sur http://127.0.0.1:8080/docs.
 
 Note : le CORS du gateway est ouvert (`allow_origins=*`) pour la démo locale. En production, il faudrait le restreindre.
+
