@@ -2,43 +2,136 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CardioAgent-Ops</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 30px auto; }
-  button { padding: 8px 16px; }
-  pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; }
-  table { border-collapse: collapse; }
-  td, th { border: 1px solid #999; padding: 4px 10px; text-align: center; }
-  tr.best { background: #d9f2d9; font-weight: bold; }
-  canvas { width: 100%; height: 220px; border: 1px solid #999; }
+  :root { --bleu:#1e3a8a; --rouge:#dc2626; --vert:#16a34a; --gris:#64748b; --fond:#f1f5f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--fond); color:#0f172a; }
+  header { background:linear-gradient(120deg,#7f1d1d,#1e3a8a); color:#fff; padding:26px 20px; text-align:center; }
+  header h1 { margin:0; font-size:28px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  main { max-width:980px; margin:22px auto; padding:0 16px; }
+  .carte { background:#fff; border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .carte h2 { margin:0 0 14px; font-size:17px; color:var(--bleu); }
+  #zone { border:2px dashed #94a3b8; border-radius:12px; padding:28px; text-align:center; cursor:pointer; transition:.2s; }
+  #zone.survol { border-color:var(--bleu); background:#eff6ff; }
+  #zone .icone { font-size:34px; }
+  #nomfichier { margin-top:8px; font-weight:600; color:var(--bleu); }
+  #lecteur { width:100%; margin-top:12px; display:none; }
+  button { margin-top:14px; background:var(--bleu); color:#fff; border:0; padding:12px 28px; border-radius:10px; font-size:16px; cursor:pointer; }
+  button:hover { background:#1d4ed8; }
+  button:disabled { background:#94a3b8; cursor:wait; }
+  .etapes { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .etape { flex:1; min-width:130px; padding:8px; text-align:center; border-radius:8px; background:#e2e8f0; color:var(--gris); font-size:13px; }
+  .etape.actif { background:#fef3c7; color:#92400e; }
+  .etape.ok { background:#dcfce7; color:#166534; }
+  .grille { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:760px) { .grille { grid-template-columns:1fr; } }
+  canvas { width:100%; height:230px; border-radius:8px; image-rendering:pixelated; background:#000; }
+  .axes { display:flex; justify-content:space-between; font-size:12px; color:var(--gris); margin-top:4px; }
+  .badge { display:inline-block; padding:10px 26px; border-radius:30px; font-size:22px; font-weight:700; color:#fff; }
+  .badge.anormal { background:var(--rouge); }
+  .badge.normal { background:var(--vert); }
+  .jauge { height:14px; background:#e2e8f0; border-radius:8px; overflow:hidden; margin:14px 0 4px; }
+  .jauge div { height:100%; background:linear-gradient(90deg,#16a34a,#facc15,#dc2626); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { background:#e2e8f0; padding:8px; text-align:center; }
+  td { padding:8px; text-align:center; border-bottom:1px solid #e2e8f0; }
+  tr.best td { background:#dcfce7; font-weight:700; }
+  .barre { height:8px; background:#e2e8f0; border-radius:4px; margin-top:4px; }
+  .barre div { height:100%; background:var(--bleu); border-radius:4px; }
+  .analyse { white-space:pre-wrap; line-height:1.6; }
+  .source { background:#eff6ff; border-left:4px solid var(--bleu); padding:8px 12px; margin:6px 0; border-radius:4px; font-size:14px; }
+  .avert { background:#fef2f2; border-left:4px solid var(--rouge); padding:10px 12px; margin-top:12px; border-radius:4px; font-size:14px; }
+  .attente { color:var(--gris); font-style:italic; }
+  footer { text-align:center; color:var(--gris); font-size:12px; padding:14px; }
 </style>
 </head>
 <body>
-<h1>CardioAgent-Ops</h1>
-<input type="file" id="fichier" accept=".wav">
-<button onclick="pipeline()">Exécuter pipeline</button>
+<header>
+  <h1>&#10084; CardioAgent-Ops</h1>
+  <p>Analyse de sons cardiaques : audio-engine, MLflow, RAG ESC, agents LangGraph</p>
+</header>
 
-<h3>Mel-spectrogramme</h3>
-<canvas id="mel" width="157" height="64"></canvas>
+<main>
+  <div class="carte">
+    <h2>1. Enregistrement cardiaque</h2>
+    <div id="zone">
+      <div class="icone">&#127911;</div>
+      <div>Glisse un fichier <b>.wav</b> ici ou clique pour le choisir</div>
+      <div id="nomfichier"></div>
+    </div>
+    <input type="file" id="fichier" accept=".wav" hidden>
+    <audio id="lecteur" controls></audio>
+    <button id="bouton" onclick="pipeline()">Exécuter pipeline</button>
+    <div class="etapes">
+      <div class="etape" id="e1">Mel-spectrogramme</div>
+      <div class="etape" id="e2">Prédiction</div>
+      <div class="etape" id="e3">Métriques MLflow</div>
+      <div class="etape" id="e4">Rapport agents + RAG</div>
+    </div>
+  </div>
 
-<h3>Prédiction</h3>
-<pre id="prediction">-</pre>
+  <div class="grille">
+    <div class="carte">
+      <h2>2. Mel-spectrogramme</h2>
+      <canvas id="mel" width="157" height="64"></canvas>
+      <div class="axes"><span>0 s</span><span>temps</span><span>5 s</span></div>
+    </div>
+    <div class="carte">
+      <h2>3. Prédiction</h2>
+      <div id="prediction" class="attente">En attente d'un fichier...</div>
+    </div>
+  </div>
 
-<h3>Performances des modèles (MLflow)</h3>
-<div id="metrics">-</div>
+  <div class="carte">
+    <h2>4. Performances des modèles (lues dans MLflow)</h2>
+    <div id="metrics" class="attente">En attente...</div>
+  </div>
 
-<h3>Rapport des agents (RAG + guardrails)</h3>
-<pre id="rapport">-</pre>
+  <div class="carte">
+    <h2>5. Rapport des agents (RAG + guardrails Pydantic)</h2>
+    <div id="rapport" class="attente">En attente...</div>
+  </div>
+</main>
+<footer>Projet CardioAgent-Ops, ENSIT 2026 : outil d'aide, ne remplace pas un avis médical.</footer>
 
 <script>
 const API = "http://127.0.0.1:8080";
+const zone = document.getElementById("zone");
+const input = document.getElementById("fichier");
+let fichierChoisi = null;
 
-function formulaire() {
-  const f = document.getElementById("fichier").files[0];
-  if (!f) { alert("Choisis d'abord un fichier .wav"); return null; }
-  const form = new FormData();
-  form.append("fichier", f);
-  return form;
+function esc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function choisir(f) {
+  if (!f) return;
+  fichierChoisi = f;
+  document.getElementById("nomfichier").textContent = f.name;
+  const l = document.getElementById("lecteur");
+  l.src = URL.createObjectURL(f);
+  l.style.display = "block";
+}
+zone.onclick = () => input.click();
+input.onchange = () => choisir(input.files[0]);
+zone.ondragover = e => { e.preventDefault(); zone.classList.add("survol"); };
+zone.ondragleave = () => zone.classList.remove("survol");
+zone.ondrop = e => { e.preventDefault(); zone.classList.remove("survol"); choisir(e.dataTransfer.files[0]); };
+
+function etape(n, etat) {
+  document.getElementById("e" + n).className = "etape " + etat;
+}
+
+// palette de couleurs (sombre -> violet -> orange -> jaune)
+const STOPS = [[0,0,4],[80,18,123],[182,54,121],[251,136,97],[252,253,191]];
+function couleur(t) {
+  const x = Math.min(0.999, Math.max(0, t)) * (STOPS.length - 1);
+  const i = Math.floor(x), f = x - i;
+  const a = STOPS[i], b = STOPS[i + 1];
+  return "rgb(" + [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * f)).join(",") + ")";
 }
 
 function dessiner(mel) {
@@ -50,22 +143,50 @@ function dessiner(mel) {
   mel.forEach(l => l.forEach(v => { if (v < min) min = v; if (v > max) max = v; }));
   for (let i = 0; i < h; i++) {
     for (let j = 0; j < w; j++) {
-      const t = (mel[i][j] - min) / (max - min + 1e-9);
-      ctx.fillStyle = "rgb(" + Math.round(255 * t) + "," + Math.round(120 * t) + "," + Math.round(255 * (1 - t)) + ")";
+      ctx.fillStyle = couleur((mel[i][j] - min) / (max - min + 1e-9));
       ctx.fillRect(j, h - 1 - i, 1, 1);
     }
   }
 }
 
-function tableau(d) {
-  let h = "<p>Meilleur modèle (recall) : <b>" + d.meilleur_modele + "</b></p>";
+function afficherPrediction(p) {
+  const anormal = p.prediction === "anormal";
+  const proba = Math.round((p.probabilite_anormal || 0) * 1000) / 10;
+  document.getElementById("prediction").innerHTML =
+    "<div class='badge " + (anormal ? "anormal" : "normal") + "'>" + (anormal ? "ANORMAL" : "NORMAL") + "</div>" +
+    "<div class='jauge'><div style='width:" + proba + "%'></div></div>" +
+    "<div>Probabilité d'anomalie : <b>" + proba + " %</b></div>";
+}
+
+function afficherMetrics(d) {
+  let h = "<p>Modèle retenu (meilleur recall) : <b>" + esc(d.meilleur_modele) + "</b></p>";
   h += "<table><tr><th>Modèle</th><th>run_id</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>";
   d.runs.forEach(r => {
-    h += "<tr" + (r.modele === d.meilleur_modele ? " class='best'" : "") + "><td>" + r.modele +
-         "</td><td>" + r.run_id.slice(0, 8) + "</td><td>" + r.accuracy + "</td><td>" + r.precision +
-         "</td><td>" + r.recall + "</td><td>" + r.f1 + "</td></tr>";
+    const best = r.modele === d.meilleur_modele;
+    h += "<tr" + (best ? " class='best'" : "") + "><td>" + esc(r.modele) + (best ? " &#9733;" : "") +
+         "</td><td>" + esc(r.run_id.slice(0, 8)) + "</td><td>" + r.accuracy + "</td><td>" + r.precision +
+         "</td><td>" + r.recall + "<div class='barre'><div style='width:" + (r.recall * 100) + "%'></div></div></td><td>" +
+         r.f1 + "</td></tr>";
   });
-  return h + "</table>";
+  document.getElementById("metrics").innerHTML = h + "</table>";
+}
+
+function afficherRapport(r) {
+  let h = "";
+  if (r.prediction) {
+    const txt = typeof r.prediction === "object" ? JSON.stringify(r.prediction) : r.prediction;
+    h += "<p><b>Prédiction du moteur audio :</b> " + esc(txt) + "</p>";
+  }
+  if (r.analyse) h += "<div class='analyse'>" + esc(r.analyse) + "</div>";
+  if (r.sources && r.sources.length) {
+    h += "<h3 style='margin-bottom:4px'>Sources ESC (RAG)</h3>";
+    r.sources.forEach(s => {
+      const txt = typeof s === "object" ? (s.source || JSON.stringify(s)) : s;
+      h += "<div class='source'>" + esc(txt) + "</div>";
+    });
+  }
+  if (r.avertissement) h += "<div class='avert'>&#9888; " + esc(r.avertissement) + "</div>";
+  document.getElementById("rapport").innerHTML = h || "<pre>" + esc(JSON.stringify(r, null, 2)) + "</pre>";
 }
 
 async function appel(route, form) {
@@ -74,29 +195,44 @@ async function appel(route, form) {
 }
 
 async function pipeline() {
-  const form = formulaire();
-  if (!form) return;
-  document.getElementById("prediction").textContent = "Analyse en cours...";
-  document.getElementById("metrics").textContent = "Chargement...";
-  document.getElementById("rapport").textContent = "En attente...";
+  if (!fichierChoisi) { alert("Choisis d'abord un fichier .wav"); return; }
+  const form = new FormData();
+  form.append("fichier", fichierChoisi);
+  const bouton = document.getElementById("bouton");
+  bouton.disabled = true;
+  [1, 2, 3, 4].forEach(n => etape(n, ""));
+  document.getElementById("prediction").innerHTML = "<span class='attente'>Analyse en cours...</span>";
+  document.getElementById("metrics").innerHTML = "<span class='attente'>Chargement...</span>";
+  document.getElementById("rapport").innerHTML = "<span class='attente'>En attente...</span>";
+
   try {
+    etape(1, "actif"); etape(2, "actif"); etape(3, "actif");
     const [mel, pred, met] = await Promise.all([
-      appel("/mel", form), appel("/analyze_pcg", form), appel("/metrics")
+      appel("/mel", form).then(x => { etape(1, "ok"); return x; }),
+      appel("/analyze_pcg", form).then(x => { etape(2, "ok"); return x; }),
+      appel("/metrics").then(x => { etape(3, "ok"); return x; })
     ]);
     if (mel.mel) dessiner(mel.mel);
-    document.getElementById("prediction").textContent = JSON.stringify(pred, null, 2);
-    document.getElementById("metrics").innerHTML = met.runs ? tableau(met) : JSON.stringify(met);
+    if (pred.prediction) afficherPrediction(pred);
+    else document.getElementById("prediction").textContent = JSON.stringify(pred);
+    if (met.runs) afficherMetrics(met);
+    else document.getElementById("metrics").textContent = JSON.stringify(met);
   } catch (e) {
     document.getElementById("prediction").textContent = "Erreur : " + e;
+    bouton.disabled = false;
     return;
   }
-  document.getElementById("rapport").textContent = "Rapport en cours (environ 1 minute)...";
+
+  etape(4, "actif");
+  document.getElementById("rapport").innerHTML =
+    "<span class='attente'>Les agents travaillent (environ 1 minute sur CPU)...</span>";
   try {
-    const rap = await appel("/analyze_report", form);
-    document.getElementById("rapport").textContent = JSON.stringify(rap, null, 2);
+    afficherRapport(await appel("/analyze_report", form));
+    etape(4, "ok");
   } catch (e) {
     document.getElementById("rapport").textContent = "Erreur : " + e;
   }
+  bouton.disabled = false;
 }
 </script>
 </body>
