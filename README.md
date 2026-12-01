@@ -19,6 +19,17 @@ Endpoint principal : POST /analyze_pcg (fichier .wav) sur http://127.0.0.1:8080
 | api-gateway | FastAPI : /analyze_pcg, /analyze_report, /analyze_pcg_stream (SSE) |
 | mlflow-server | Suivi des expériences et registre |
 
+```mermaid
+flowchart TD
+    C[Client .wav] --> G[api-gateway :8080]
+    G --> O[agent-orchestrator :8002]
+    G --> A[audio-engine :8001]
+    O --> A
+    O --> V[vector-db Qdrant :6333]
+    O --> L[llm-server Ollama :11434]
+    O -.traces.-> M[mlflow-server :5000]
+```
+
 ## 1. Données
 
 PhysioNet 2016 + PASCAL, rééchantillonnage 2000 Hz, durée fixée à 5 s, MFCC, ZCR et spectrogrammes Mel.
@@ -86,21 +97,24 @@ Le corpus couvre les valvulopathies et l'auscultation : la recherche retrouve le
 20 tests Pytest réussis, couverture totale 78 % (détail : couverture.txt).
 agents/suivi.py (0 %) n'est pas couvert, car il nécessite un serveur MLflow actif.
 
-## 6. Ressources (docker stats, 40 s après le démarrage, CPU)
+## 6. Ressources (docker stats, 6 services lancés avec `docker compose up --build`, CPU)
 
 | Conteneur | Mémoire |
 |---|---|
-| vector-db | 51 MiB |
-| agent-orchestrator | 175 MiB |
-| api-gateway | 40 MiB |
-| audio-engine | 84 MiB |
-| mlflow-server | 1.38 GiB (pic observé : 1.87 GiB) |
+| llm-server (Ollama, sans modèle chargé) | 103 MiB |
+| vector-db | 41 MiB |
+| audio-engine | 354 MiB |
+| agent-orchestrator | 120 MiB |
+| api-gateway | 47 MiB |
+| mlflow-server | 1.93 GiB |
 
-Aucun GPU utilisé en local (VRAM : 0). Le LLM 7B (llm-server) n'est pas lancé sur CPU, il nécessite un GPU.
+Aucun GPU en local (VRAM : 0). Le modèle 7B fine-tuné (GGUF) n'est pas chargé dans Ollama en local : il demande un GPU, ou beaucoup de RAM en INT4.
 
-## 7. Limites
+## 7. Limites et remarques
 
-Sur CPU, /analyze_report prend environ 48 s : llm-server n'est pas démarré, donc l'appel attend avant que l'orchestrateur se replie sur un texte généré sans LLM.
-
-
+- Les 6 conteneurs démarrent avec `docker compose up --build`, et `/analyze_pcg` répond (test sur un fichier PASCAL de type souffle : anormal, probabilité 0.92).
+- Sans modèle chargé dans llm-server, `/analyze_report` utilise un texte de repli, et la réponse peut prendre plusieurs dizaines de secondes sur CPU.
+- Version de MLflow : 3.18 (le sujet cite 2.x), compatible avec l'ensemble des fonctions utilisées (tracking, registre).
+- Le fichier GGUF n'est pas versionné (trop lourd pour GitHub).
+- `agents/suivi.py` n'est pas couvert par les tests car il nécessite un serveur MLflow actif.
 
