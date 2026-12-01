@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CardioAgent-Ops</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 860px; margin: 30px auto; }
+  button { padding: 8px 16px; }
+  pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #999; padding: 4px 10px; text-align: center; }
+  tr.best { background: #d9f2d9; font-weight: bold; }
+  canvas { width: 100%; height: 220px; border: 1px solid #999; }
+</style>
+</head>
+<body>
+<h1>CardioAgent-Ops</h1>
+<input type="file" id="fichier" accept=".wav">
+<button onclick="pipeline()">Exécuter pipeline</button>
+
+<h3>Mel-spectrogramme</h3>
+<canvas id="mel" width="157" height="64"></canvas>
+
+<h3>Prédiction</h3>
+<pre id="prediction">-</pre>
+
+<h3>Performances des modèles (MLflow)</h3>
+<div id="metrics">-</div>
+
+<h3>Rapport des agents (RAG + guardrails)</h3>
+<pre id="rapport">-</pre>
+
+<script>
+const API = "http://127.0.0.1:8080";
+
+function formulaire() {
+  const f = document.getElementById("fichier").files[0];
+  if (!f) { alert("Choisis d'abord un fichier .wav"); return null; }
+  const form = new FormData();
+  form.append("fichier", f);
+  return form;
+}
+
+function dessiner(mel) {
+  const c = document.getElementById("mel");
+  const ctx = c.getContext("2d");
+  const h = mel.length, w = mel[0].length;
+  c.width = w; c.height = h;
+  let min = Infinity, max = -Infinity;
+  mel.forEach(l => l.forEach(v => { if (v < min) min = v; if (v > max) max = v; }));
+  for (let i = 0; i < h; i++) {
+    for (let j = 0; j < w; j++) {
+      const t = (mel[i][j] - min) / (max - min + 1e-9);
+      ctx.fillStyle = "rgb(" + Math.round(255 * t) + "," + Math.round(120 * t) + "," + Math.round(255 * (1 - t)) + ")";
+      ctx.fillRect(j, h - 1 - i, 1, 1);
+    }
+  }
+}
+
+function tableau(d) {
+  let h = "<p>Meilleur modèle (recall) : <b>" + d.meilleur_modele + "</b></p>";
+  h += "<table><tr><th>Modèle</th><th>run_id</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>";
+  d.runs.forEach(r => {
+    h += "<tr" + (r.modele === d.meilleur_modele ? " class='best'" : "") + "><td>" + r.modele +
+         "</td><td>" + r.run_id.slice(0, 8) + "</td><td>" + r.accuracy + "</td><td>" + r.precision +
+         "</td><td>" + r.recall + "</td><td>" + r.f1 + "</td></tr>";
+  });
+  return h + "</table>";
+}
+
+async function appel(route, form) {
+  const r = await fetch(API + route, form ? { method: "POST", body: form } : {});
+  return r.json();
+}
+
+async function pipeline() {
+  const form = formulaire();
+  if (!form) return;
+  document.getElementById("prediction").textContent = "Analyse en cours...";
+  document.getElementById("metrics").textContent = "Chargement...";
+  document.getElementById("rapport").textContent = "En attente...";
+  try {
+    const [mel, pred, met] = await Promise.all([
+      appel("/mel", form), appel("/analyze_pcg", form), appel("/metrics")
+    ]);
+    if (mel.mel) dessiner(mel.mel);
+    document.getElementById("prediction").textContent = JSON.stringify(pred, null, 2);
+    document.getElementById("metrics").innerHTML = met.runs ? tableau(met) : JSON.stringify(met);
+  } catch (e) {
+    document.getElementById("prediction").textContent = "Erreur : " + e;
+    return;
+  }
+  document.getElementById("rapport").textContent = "Rapport en cours (environ 1 minute)...";
+  try {
+    const rap = await appel("/analyze_report", form);
+    document.getElementById("rapport").textContent = JSON.stringify(rap, null, 2);
+  } catch (e) {
+    document.getElementById("rapport").textContent = "Erreur : " + e;
+  }
+}
+</script>
+</body>
+</html>

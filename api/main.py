@@ -113,3 +113,49 @@ async def service_indisponible(request, exc):
     return JSONResponse(status_code=502,
                         content={"detail": "service en aval indisponible"})
 
+
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_methods=['*'], allow_headers=['*'])
+
+
+MLFLOW_URL = os.environ.get("MLFLOW_URL", "http://mlflow-server:5000")
+MODELES = ["decision_tree", "svm_rbf", "cnn_custom", "resnet18_transfer", "transformer_cnn"]
+
+
+@app.post("/mel")
+async def mel(fichier: UploadFile = File(...)):
+    if not AUDIO_URL:
+        raise HTTPException(status_code=503, detail="audio-engine non configure")
+    contenu = await fichier.read()
+    r = httpx.post(AUDIO_URL + "/mel",
+                   files={"fichier": ("audio.wav", contenu, "audio/wav")},
+                   timeout=60)
+    if r.status_code != 200:
+        raise HTTPException(status_code=400, detail="fichier audio illisible")
+    return r.json()
+
+
+@app.get("/metrics")
+def metrics():
+    base = MLFLOW_URL + "/api/2.0/mlflow/"
+    exps = httpx.post(base + "experiments/search", json={"max_results": 50},
+                      timeout=10).json().get("experiments", [])
+    ids = [e["experiment_id"] for e in exps if e["name"] == "cardio-benchmark"]
+    if not ids:
+        raise HTTPException(status_code=404, detail="experience cardio-benchmark introuvable")
+    runs = httpx.post(base + "runs/search",
+                      json={"experiment_ids": ids, "max_results": 50},
+                      timeout=10).json().get("runs", [])
+    resultats = []
+    for r in runs:
+        nom = r["info"].get("run_name")
+        if nom not in MODELES:
+            continue
+        m = {x["key"]: round(x["value"], 3) for x in r["data"].get("metrics", [])}
+        resultats.append({"modele": nom, "run_id": r["info"]["run_id"],
+                          "accuracy": m.get("accuracy"), "precision": m.get("precision"),
+                          "recall": m.get("recall"), "f1": m.get("f1")})
+    if not resultats:
+        raise HTTPException(status_code=404, detail="aucun run de modele dans MLflow")
+    meilleur = max(resultats, key=lambda x: x["recall"] or 0)
+    return {"meilleur_modele": meilleur["modele"], "runs": resultats}
